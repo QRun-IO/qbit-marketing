@@ -26,10 +26,10 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import com.kingsrook.qbits.marketing.metadata.MarketingHelp;
 import com.kingsrook.qbits.marketing.metadata.MarketingMetaDataBuilder;
 import com.kingsrook.qbits.marketing.processes.MarketingTableProcesses;
-import com.kingsrook.qqq.backend.core.model.metadata.help.QHelpContent;
+import com.kingsrook.qqq.backend.core.model.metadata.help.HelpTextRenderer;
+import com.kingsrook.qqq.backend.core.model.metadata.help.bundles.HelpBundles;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -131,9 +131,8 @@ class MarketingTablesGuardrailTest extends BaseMarketingTest
       String action = qInstance.getProcess(MarketingTableProcesses.LOAD_STARTER_DATA).getLabel();
       for(String table : marketingTables())
       {
-         List<QHelpContent> help = help(table);
-         assertThat(help).as(table + " table help").isNotEmpty();
-         String content = help.getFirst().getContent();
+         String content = help("table:" + table + ";slot:help");
+         assertThat(content).as(table + " table help").isNotBlank();
          assertThat(content).as(table + " help says how rows get created").contains("How rows get created");
          assertThat(content).as(table + " help has no unresolved reference").doesNotContain("{{");
          if(SEEDED_BY_STARTER_DATA.contains(table))
@@ -141,33 +140,42 @@ class MarketingTablesGuardrailTest extends BaseMarketingTest
             assertThat(content).as(table + " help names the starter-data action").contains(action);
          }
       }
-      assertThat(qInstance.getApp(MarketingMetaDataBuilder.APP_NAME).getHelpContent()).containsKey(MarketingHelp.SLOT);
-      assertThat(MarketingHelp.entries().keySet()).anyMatch(key -> key.startsWith("table:marketing_content;slot:"));
-      assertThat(help("marketing_content").getFirst().getContent()).as("enum references become the values").contains("Draft");
+      assertThat(help("app:" + MarketingMetaDataBuilder.APP_NAME + ";slot:help")).isNotBlank();
+      assertThat(help("table:marketing_content;slot:help")).as("enum references become the values").contains("Draft");
    }
 
 
 
    /*******************************************************************************
-    ** A host's own help on a table is kept.
+    ** The bundle is registered at the QBIT layer, so a host bundle for the same
+    ** key wins and the host's own help is kept.
     *******************************************************************************/
    @Test
-   void hostHelpIsNotOverridden() throws Exception
+   void hostHelpIsNotOverridden()
    {
-      qInstance.getTable("marketing_claim").getHelpContent().put(MarketingHelp.SLOT, List.of(new QHelpContent().withContentAsMarkdown("host text")));
-      MarketingHelp.apply(qInstance);
-      assertThat(help("marketing_claim").getFirst().getContent()).isEqualTo("host text");
+      HelpBundles.register(qInstance, "help/test-host-override.yaml");
+      assertThat(help("table:marketing_claim;slot:help")).isEqualTo("host text");
+      assertThat(help("table:marketing_product;slot:help")).contains("How rows get created");
    }
 
 
 
    /*******************************************************************************
-    **
+    ** The winning bundle text for a key (ALL_SCREENS role), rendered by core
+    ** against the instance the way the frontend sees it.
     *******************************************************************************/
-   private List<QHelpContent> help(String table)
+   private String help(String key)
    {
-      return (qInstance.getTable(table).getHelpContent() == null ? null : qInstance.getTable(table).getHelpContent().get(MarketingHelp.SLOT));
+      HelpBundles.WinningEntry winner = HelpBundles.of(qInstance).resolveWinningEntries().get(new HelpBundles.EntryKey(key, "ALL_SCREENS"));
+      if(winner == null)
+      {
+         return (null);
+      }
+      HelpTextRenderer renderer = new HelpTextRenderer(qInstance);
+      String summary = winner.entry().getSummary() == null ? "" : renderer.render(winner.entry().getSummary().strip());
+      return ((summary + "\n\n" + renderer.render(winner.entry().getContent().strip())).strip());
    }
+
 
 
 
