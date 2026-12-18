@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import com.kingsrook.qbits.assistant.provider.openai.OpenAiCompatibleModelProvider;
 import com.kingsrook.qbits.assistant.spi.ModelMessage;
 import com.kingsrook.qbits.assistant.spi.ModelPart;
 import com.kingsrook.qbits.assistant.spi.ModelProviderException;
@@ -33,7 +39,6 @@ import com.kingsrook.qbits.assistant.spi.ModelResponse;
 import com.kingsrook.qbits.assistant.spi.ModelToolDefinition;
 import com.kingsrook.qbits.assistant.spi.ProviderSettings;
 import com.kingsrook.qbits.assistant.spi.SystemBlock;
-import com.kingsrook.qbits.assistant.provider.openai.OpenAiCompatibleModelProvider;
 import com.kingsrook.qbits.marketing.MarketingQBitConfig;
 import com.kingsrook.qqq.backend.core.instances.QMetaDataVariableInterpreter;
 import com.sun.net.httpserver.HttpServer;
@@ -129,10 +134,10 @@ class OpenAiCompatibleModelProviderTest
    void testToolCallsAndUsage() throws Exception
    {
       responses.add(new Object[] { 200, """
-         {"id":"chatcmpl-1","choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","content":"Checking.",
-           "tool_calls":[{"id":"call_2","type":"function","function":{"name":"marketing_get_campaign_brief","arguments":"{\\"campaign_id\\":7}"}}]}}],
-          "usage":{"prompt_tokens":120,"completion_tokens":30,"prompt_tokens_details":{"cached_tokens":20}}}
-         """ });
+            {"id":"chatcmpl-1","choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","content":"Checking.",
+              "tool_calls":[{"id":"call_2","type":"function","function":{"name":"marketing_get_campaign_brief","arguments":"{\\"campaign_id\\":7}"}}]}}],
+             "usage":{"prompt_tokens":120,"completion_tokens":30,"prompt_tokens_details":{"cached_tokens":20}}}
+            """ });
 
       MarketingQBitConfig config = new MarketingQBitConfig()
          .withModelProvider(provider("${env.MARKETING_TEST_KEY_THAT_IS_NOT_SET}"))
@@ -216,13 +221,13 @@ class OpenAiCompatibleModelProviderTest
    void testStreaming() throws Exception
    {
       responses.add(new Object[] { 200, """
-         data: {"choices":[{"index":0,"delta":{"content":"Done."},"finish_reason":null}]}
+            data: {"choices":[{"index":0,"delta":{"content":"Done."},"finish_reason":null}]}
 
-         data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":12,"completion_tokens":3}}
+            data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":12,"completion_tokens":3}}
 
-         data: [DONE]
+            data: [DONE]
 
-         """ });
+            """ });
       List<String> streamed = new ArrayList<>();
       ModelResponse response = provider(null).stream(request().withStreaming(true), streamed::add).await(Duration.ofSeconds(5));
       assertThat(streamed).containsExactly("Done.");

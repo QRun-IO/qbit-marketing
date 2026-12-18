@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -743,7 +748,7 @@ public class ExecutionService
     **
     *******************************************************************************/
    private static void recordAttempt(MarketingExecution execution, Instant startedAt, AttemptOutcome outcome, String receiptId, String providerStatus, String message, int recipients, long millis)
-      throws QException
+         throws QException
    {
       int attemptNumber = execution.getAttemptCount() == null ? 1 : execution.getAttemptCount() + (outcome == AttemptOutcome.BLOCKED ? 0 : 1);
       MarketingStore.insertInternal(new MarketingExecutionAttempt()

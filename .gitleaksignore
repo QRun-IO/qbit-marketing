@@ -1,0 +1,11 @@
+# Reviewed historical Gitleaks matches. Each entry is limited to one commit, path, rule and line.
+# Recheck against source before changing an entry. Keep new occurrences visible.
+
+# Marketing sets a session time zone to a recognized US time zone in a widget test.
+adbefe7c330901c3c070a09adbad818a159e479f:src/test/java/com/kingsrook/qbits/marketing/EndToEndFlowTest.java:generic-api-key:259
+
+# Marketing inserts an alphabetic sequence as a mock API key in claim text for an AI redaction test.
+094f728d85ec1db8b9b4b64ddb51def2f52d00b1:src/test/java/com/kingsrook/qbits/marketing/ComponentsTest.java:generic-api-key:171
+
+# The agent test embeds the patterned key in adversarial claim text for a scripted model.
+094f728d85ec1db8b9b4b64ddb51def2f52d00b1:src/test/java/com/kingsrook/qbits/marketing/AgentAndSecurityTest.java:generic-api-key:206

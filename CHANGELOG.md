@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows Keep
 - `MarketingTablesGuardrailTest` and `ChannelRulesStalenessTest`.
 
 ### Changed
+
+- Build 0.1.0-RC.10 locally with QQQ 4.3.0-RC.1 and qbit-build-parent 3.0.0-RC.1. Use Assistant provider API 0.4.0-RC.1 and optional Email 0.2.0-RC.5. Regenerate model headers from the generator.
 - The Marketing home is business content only: **Configuration Status** and **Agent Activity** (provider configuration, model/tool calls and tokens) are off the home and exposed as `MarketingWidgets.ADMIN_WIDGETS` for a host to place on its Admin area; they need `marketing.admin.read` (hidden without it). **Needs Attention** gains one row per active channel that cannot send ("Sends on <channel> are paused - ask an admin"), linking to the channel.
 - Home and record widgets require `marketing.read` through `MarketingPermissionChecker` (HIDDEN): a user with app access but no read no longer sees a "You need marketing.read ..." shell; the widgets are omitted.
 - `QbitCrmGateway` uses qbit-crm 0.2.0's `crm_*` snake_case table names (`crm_contact`, ...). qbit-crm 0.1.0's camelCase tables are no longer supported.
